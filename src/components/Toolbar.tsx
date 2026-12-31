@@ -25,7 +25,7 @@ const Toolbar: FunctionComponent = () => {
         <span className="inline-block" style={{ filter: 'hue-rotate(115deg)' }}>
           ⛑
         </span>{' '}
-        NHS TST Simulator
+        NHS MITT Simulator
       </span>
       <ToolbarIcon n="info" title={t('About')} onClick={openInfo} />
       <ToolbarIcon n="restart_alt" title={t('New disaster')} onClick={onReload} />
