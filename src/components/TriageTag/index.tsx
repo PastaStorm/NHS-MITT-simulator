@@ -1,7 +1,7 @@
 import { type FunctionComponent } from 'preact'
 import { patientById, useAppDispatch, useAppSelector } from '../../store'
 import { setCode, toggleReveal, toggleAction } from '../../store/patients'
-import { type Code, TST } from '../../algorithm'
+import { type Code, MITT } from '../../algorithm'
 import TagRow from './TagRow'
 import TagCell from './TagCell'
 import TagTool from './TagTool'
@@ -19,7 +19,7 @@ const TagCodeSelector: FunctionComponent<{ value?: number, onChange: (code: Code
       <TagCodeButton onClick={onChange} value={3} checked={value === 3} title={t('P1 (Red)')} className="bg-red-600" />
       <TagCodeButton onClick={onChange} value={2} checked={value === 2} title={t('P2 (Yellow)')} className="bg-amber-400" />
       <TagCodeButton onClick={onChange} value={1} checked={value === 1} title={t('P3 (Green)')} className="bg-green-600" />
-      <TagCodeButton onClick={onChange} value={4} checked={value === 4} title={t('Not Breathing (Silver)')} className="bg-gray-400" />
+      <TagCodeButton onClick={onChange} value={4} checked={value === 4} title={t('Dead (Black)')} className="bg-gray-900" />
     </div>
   )
 }
@@ -45,16 +45,16 @@ const TriageTag: FunctionComponent = () => {
     dispatch(toggleAction([currentPatientId, action]))
   }, [currentPatientId, dispatch])
 
-  useHotkey('1', () => { changeCode(3) }) // P1 = red
-  useHotkey('2', () => { changeCode(2) })
-  useHotkey('3', () => { changeCode(1) }) // P3 = green
-  useHotkey('4', () => { changeCode(4) }) // Not breathing = silver
+  useHotkey('1', () => { changeCode(3) }) // P1 = Red
+  useHotkey('2', () => { changeCode(2) }) // P2 = Yellow
+  useHotkey('3', () => { changeCode(1) }) // P3 = Green
+  useHotkey('4', () => { changeCode(4) }) // Dead = Black
 
   if (currentPatientId === undefined) return <></>
   if (patient === undefined) return <></>
 
-  const hasRow1Answers = patient.revealedWalking || patient.revealedBleeding || patient.revealedTalking
-  const hasRow2Answers = patient.revealedPenetrating || patient.revealedBreathing
+  const hasRow1Answers = patient.revealedBleeding || patient.revealedWalking || patient.revealedBreathing
+  const hasRow2Answers = patient.revealedVoice || patient.revealedBreathingRate || patient.revealedHeartRate
 
   return (
     <Card className='h-min' key={patient.id}>
@@ -64,7 +64,7 @@ const TriageTag: FunctionComponent = () => {
       <TagRow border>
         <TagCell title='' span={12} wrap>
           <p className='text-sm md:text-base font-normal text-gray-800 leading-snug'>
-            {TST.getVisualDescription(patient)}
+            {MITT.getVisualDescription(patient)}
           </p>
         </TagCell>
       </TagRow>
@@ -72,38 +72,25 @@ const TriageTag: FunctionComponent = () => {
       <h4 className='text-xs font-bold uppercase tracking-wider text-gray-500 mt-3 mb-1 px-1'>
         {t('Assessment')}
       </h4>
-      <div className='grid grid-cols-5 h-20 text-white gap-1 mb-2'>
+      <div className='grid grid-cols-3 md:grid-cols-6 h-auto md:h-20 text-white gap-1 mb-2'>
+        <TagTool title={t('Check catastrophic bleeding')} label={t('Catastrophic bleeding?')} id='reveal-bleeding' onClick={() => toggleRevealCharacteristic('Bleeding')} active={patient.revealedBleeding} bgColor='bg-blue-600' />
         <TagTool title={t('Check walking')} label={t('Walking?')} id='reveal-walking' onClick={() => toggleRevealCharacteristic('Walking')} active={patient.revealedWalking} bgColor='bg-blue-600' />
-        <TagTool title={t('Check severe bleeding')} label={t('Severe bleeding?')} id='reveal-bleeding' onClick={() => toggleRevealCharacteristic('Bleeding')} active={patient.revealedBleeding} bgColor='bg-blue-600' />
-        <TagTool title={t('Check talking')} label={t('Talking?')} id='reveal-talking' onClick={() => toggleRevealCharacteristic('Talking')} active={patient.revealedTalking} bgColor='bg-blue-600' />
-        <TagTool title={t('Check penetrating injury')} label={t('Penetrating injury?')} id='reveal-penetrating' onClick={() => toggleRevealCharacteristic('Penetrating')} active={patient.revealedPenetrating} bgColor='bg-blue-600' />
         <TagTool title={t('Check breathing')} label={t('Breathing?')} id='reveal-breathing' onClick={() => toggleRevealCharacteristic('Breathing')} active={patient.revealedBreathing} bgColor='bg-blue-600' />
+        <TagTool title={t('Check responds to voice')} label={t('Responds to voice?')} id='reveal-voice' onClick={() => toggleRevealCharacteristic('Voice')} active={patient.revealedVoice} bgColor='bg-blue-600' />
+        <TagTool title={t('Check breathing rate')} label={t('Breathing rate')} id='reveal-rr' onClick={() => toggleRevealCharacteristic('BreathingRate')} active={patient.revealedBreathingRate} bgColor='bg-blue-600' />
+        <TagTool title={t('Check heart rate')} label={t('Heart rate')} id='reveal-hr' onClick={() => toggleRevealCharacteristic('HeartRate')} active={patient.revealedHeartRate} bgColor='bg-blue-600' />
       </div>
 
       {hasRow1Answers && (
         <TagRow>
-          {patient.revealedWalking && (
-            <TagCell title={t('Can walk?')} span={4}>
-              {patient.canWalk ? t('Yes') : t('No')}
-            </TagCell>
-          )}
           {patient.revealedBleeding && (
-            <TagCell title={t('Severe bleeding?')} span={4}>
-              {patient.severeBleeding ? t('Yes') : t('No')}
+            <TagCell title={t('Catastrophic bleeding?')} span={4}>
+              {patient.catastrophicBleeding ? t('Yes') : t('No')}
             </TagCell>
           )}
-          {patient.revealedTalking && (
-            <TagCell title={t('Talking?')} span={4}>
-              {patient.talking ? t('Yes') : t('No')}
-            </TagCell>
-          )}
-        </TagRow>
-      )}
-      {hasRow2Answers && (
-        <TagRow>
-          {patient.revealedPenetrating && (
-            <TagCell title={t('Torso penetrating injury; front or rear?')} span={8}>
-              {patient.penetratingTorsoInjury ? t('Yes') : t('No')}
+          {patient.revealedWalking && (
+            <TagCell title={t('Walking?')} span={4}>
+              {patient.canWalk ? t('Yes') : t('No')}
             </TagCell>
           )}
           {patient.revealedBreathing && (
@@ -113,14 +100,32 @@ const TriageTag: FunctionComponent = () => {
           )}
         </TagRow>
       )}
+      {hasRow2Answers && (
+        <TagRow>
+          {patient.revealedVoice && (
+            <TagCell title={t('Responds to voice?')} span={4}>
+              {patient.respondsToVoice ? t('Yes') : t('No')}
+            </TagCell>
+          )}
+          {patient.revealedBreathingRate && (
+            <TagCell title={t('Breathing rate')} span={4}>
+              {patient.breathing ? `${patient.breathingRate} /min` : '0 /min'}
+            </TagCell>
+          )}
+          {patient.revealedHeartRate && (
+            <TagCell title={t('Heart rate')} span={4}>
+              {patient.breathing ? `${patient.heartRate} bpm` : '0 bpm'}
+            </TagCell>
+          )}
+        </TagRow>
+      )}
 
       <h4 className='text-xs font-bold uppercase tracking-wider text-gray-500 mt-4 mb-1 px-1'>
         {t('Interventions')}
       </h4>
-      <div className='grid grid-cols-3 h-20 text-white gap-1 mb-2'>
-        <TagTool title={t('Apply pressure / tourniquet / packing')} label={t('Apply pressure / tourniquet / packing')} id='action-bleeding' onClick={() => toggleActionButton('Bleeding')} active={patient.actionBleeding} bgColor={patient.actionBleeding ? 'bg-red-600' : 'bg-blue-600'} />
-        <TagTool title={t('Place in recovery position')} label={t('Place in recovery position')} id='action-recovery' onClick={() => toggleActionButton('Recovery')} active={patient.actionRecovery} bgColor={patient.actionRecovery ? 'bg-red-600' : 'bg-blue-600'} />
-        <TagTool title={t('CPR if resources allow')} label={t('CPR if resources allow')} id='action-cpr' onClick={() => toggleActionButton('CPR')} active={patient.actionCPR} bgColor={patient.actionCPR ? 'bg-red-600' : 'bg-blue-600'} />
+      <div className='grid grid-cols-2 h-20 text-white gap-1 mb-2'>
+        <TagTool title={t('Pressure Dressing, Tourniquet, Haemostatic Packing')} label={t('Pressure Dressing, Tourniquet, Haemostatic Packing')} id='action-bleeding' onClick={() => toggleActionButton('Bleeding')} active={patient.actionBleeding} bgColor={patient.actionBleeding ? 'bg-red-600' : 'bg-blue-600'} />
+        <TagTool title={t('Place in Recovery Position')} label={t('Place in Recovery Position')} id='action-recovery' onClick={() => toggleActionButton('Recovery')} active={patient.actionRecovery} bgColor={patient.actionRecovery ? 'bg-red-600' : 'bg-blue-600'} />
       </div>
 
       <h4 className='text-xs font-bold uppercase tracking-wider text-gray-500 mt-2 mb-1 px-1'>
