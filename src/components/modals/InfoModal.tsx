@@ -89,7 +89,7 @@ const InfoModal: FunctionComponent = () => (
         , or report issues and leave feedback via our{' '}
         <a
           className="underline underline-offset-2"
-          href="https://cloud.microsoft"
+          href="https://forms.cloud.microsoft/e/gH1zVFZZXc"
           target="_blank"
           rel="noopener noreferrer"
         >
