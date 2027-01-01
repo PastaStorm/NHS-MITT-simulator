@@ -16,7 +16,7 @@ const InfoModal: FunctionComponent = () => (
         View the official NHS England{' '}
         <a
           className="underline underline-offset-2"
-          href="https://england.nhs.uk"
+          href="https://www.england.nhs.uk/wp-content/uploads/2023/04/PRN00365ii-nhs-major-incident-triage-tool-april-2023.pdf"
           target="_blank"
           rel="noopener noreferrer"
         >
